@@ -10,8 +10,8 @@ import { useAuth } from '../lib/auth';
 import { showBlackFriday } from '../lib/blackFriday';
 import { ago, displayCurrency, rateText } from '../lib/format';
 import { LANDINGS } from '../lib/landings';
-import { CONTACT_EMAIL, CREDITS, INSTAGRAM_URL, PLAY_URL } from '../lib/site';
-import { ClockIcon, GooglePlayIcon, HeartIcon, InstagramIcon } from './icons';
+import { CONTACT_EMAIL, CREDITS, APP_STORE_URL, INSTAGRAM_URL, PLAY_URL } from '../lib/site';
+import { ClockIcon, AppleIcon, GooglePlayIcon, HeartIcon, InstagramIcon } from './icons';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Logo } from './Logo';
 import { ScanButton } from './ScanButton';
@@ -224,6 +224,11 @@ function Footer() {
             <a href={PLAY_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink hover:underline">
               <GooglePlayIcon size={18} className="text-brand" /> {t('footer.googlePlay')}
             </a>
+            {APP_STORE_URL && (
+              <a href={APP_STORE_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink hover:underline">
+                <AppleIcon size={18} className="text-brand" /> {t('footer.appStore')}
+              </a>
+            )}
           </nav>
           {/* gift and age pages: also how search engines find them */}
           <div className="mt-4 space-y-1.5 text-sm">

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { ChevronRight, ClockIcon, SparkIcon, StoreIcon, TagIcon } from '../components/icons';
 import { Hero } from '../components/home/Hero';
+import { AppBanner } from '../components/home/AppBanner';
 import { AccountCta } from '../components/home/AccountCta';
 import { DealCard, ProductImage } from '../components/SetCard';
 import { CardSkeleton, cx, EmptyState, SectionHeader } from '../components/ui';
@@ -31,6 +32,8 @@ export default function Home() {
   return (
     <>
       <Hero deal={hero} dealLoading={deals.isLoading} stats={stats.data} />
+
+      <AppBanner />
 
       {/* Visitors: every shop is public; the account is for watching sets, the morning e-mail and the ads */}
       {!user && shops.data && <AccountCta shops={shops.data} registrationOpen={registrationOpen} listings={listings} />}
