@@ -119,6 +119,8 @@ export interface SearchResponse {
   facets: { themes: { slug: string | null; count: number }[]; shops: { id: string; count: number }[] };
   /** asked for with summary=1 (a theme's, gift or age page): the list in a few numbers */
   summary?: ListSummary;
+  /** a theme's own page: what the theme is, and the questions whose answer doesn't change (server/src/seo/themeCopy.ts) */
+  about?: { intro: string; faq?: { q: string; a: string }[] };
   /** the search was a set number that isn't in the list: that set (out of stock, or no shop ever had it) */
   exact?: { set_num: string; name: string; image_url: string | null; year: number | null; theme_name: string | null; has_offers: boolean };
 }
@@ -127,8 +129,10 @@ export interface ListSummary {
   total: number;
   min_price: number | null;
   max_price: number | null;
+  /** half of the sets cost this much or less */
+  median_price?: number | null;
   on_sale: number;
-  cheapest: { set_num: string; name: string; price: number } | null;
+  cheapest: { set_num: string; name: string; price: number; shop?: string; seller?: string | null } | null;
 }
 
 export interface Offer {

@@ -1,6 +1,7 @@
 import { query } from '../db.js';
 import { latestDeals } from '../api/audience.js';
 import type { BlackFriday } from '../deals/blackFriday.js';
+import type { Christmas } from '../deals/christmas.js';
 import { buildSearch } from '../api/search.js';
 import { LANDINGS, type Landing } from './landings.js';
 import { escapeHtml as h, rsd, shopLabel } from '../mail/format.js';
@@ -29,7 +30,7 @@ export function wrapBody(inner: string): string {
   return `<div data-ssr style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">${inner}</div>`;
 }
 
-const nav = `<nav><a href="/">Kockolov</a> <a href="/ponude">Ponude dana</a> <a href="/crni-petak">Crni petak</a> <a href="/teme">Teme</a> <a href="/pretraga">Pretraga</a> <a href="/blog">Blog</a></nav>`;
+const nav = `<nav><a href="/">Kockolov</a> <a href="/ponude">Ponude dana</a> <a href="/bozic">Božić</a> <a href="/teme">Teme</a> <a href="/pretraga">Pretraga</a> <a href="/blog">Blog</a></nav>`;
 
 async function themeList() {
   return query<{ slug: string; name: string; count: number }>(
@@ -97,15 +98,36 @@ export function blackFridayBody(bf: BlackFriday): string {
   );
 }
 
+/** /bozic: the calendars and Christmas sets with their prices, and the questions the page answers */
+export function christmasBody(x: Christmas, adventPrice: string): string {
+  const li = (i: Record<string, unknown>) =>
+    `<li><a href="/set/${encodeURIComponent(String(i.set_num))}">LEGO ${h(String(i.set_num))} ${h(String(i.name))}</a> – ${price(i.best_price as number)}</li>`;
+  return wrapBody(
+    `${nav}<h1>LEGO adventski kalendari i božićni setovi</h1>` +
+      `<p>Svi LEGO adventski kalendari i božićni setovi koje trenutno prodaju prodavnice u Srbiji, sa najnižom cenom za svaki. Cene proveravamo svakog jutra.</p>` +
+      `<h2>Adventski kalendari</h2>` +
+      (x.advent.items.length ? `<ul>${x.advent.items.map(li).join('')}</ul>` : '<p>Trenutno nijedan adventski kalendar nije na stanju u prodavnicama koje pratimo.</p>') +
+      `<h2>Božićni setovi</h2>` +
+      (x.xmas.items.length ? `<ul>${x.xmas.items.map(li).join('')}</ul>` : '<p>Trenutno nijedan božićni set nije na stanju u prodavnicama koje pratimo.</p>') +
+      `<h2>Pitanja o LEGO adventskim kalendarima</h2>` +
+      (adventPrice ? `<h3>Koliko košta LEGO adventski kalendar u Srbiji?</h3><p>${h(adventPrice)}</p>` : '') +
+      `<h3>Kada se otvara LEGO adventski kalendar?</h3><p>Od 1. do 24. decembra, po jedan prozor dnevno. Ko kupi kalendar kasnije, može da otvori više prozora odjednom: iza svakog je poseban mali model.</p>` +
+      `<h3>Šta je u LEGO adventskom kalendaru?</h3><p>24 mala modela i minifigure iz teme kalendara, na primer City, Star Wars ili Friends, po jedan iza svakog prozora.</p>`,
+  );
+}
+
 export async function themesBody(): Promise<string> {
   return wrapBody(`${nav}<h1>LEGO teme</h1>${themeLinks(await themeList())}`);
 }
 
-export async function themeBody(slug: string, name: string, subtitle: string): Promise<string> {
+export async function themeBody(slug: string, name: string, intro: string, summary: string, faq: { q: string; a: string }[]): Promise<string> {
   const q = buildSearch({ themes: [slug], stock: true, sort: 'deal', size: 60 });
   const rows = await query<ListedSet>(q.sql, q.params);
+  const questions = faq.map((x) => `<h3>${h(x.q)}</h3><p>${h(x.a)}</p>`).join('');
   return wrapBody(
-    `${nav}<h1>LEGO ${h(name)}</h1><p>${h(subtitle)}</p>${setLinks(rows)}` + `<p><a href="/teme">Sve LEGO teme</a></p>`,
+    `${nav}<h1>LEGO ${h(name)} kocke i setovi</h1><p>${h(intro)}</p><p>${h(summary)}</p>${setLinks(rows)}` +
+      (questions ? `<h2>Pitanja o LEGO ${h(name)} setovima</h2>${questions}` : '') +
+      `<p><a href="/teme">Sve LEGO teme</a></p>`,
   );
 }
 

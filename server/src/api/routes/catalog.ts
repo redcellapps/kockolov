@@ -1,10 +1,12 @@
 import type { FastifyInstance } from 'fastify';
 import { setForCode } from '../../crawler/ean.js';
 import { blackFriday } from '../../deals/blackFriday.js';
+import { christmasSets } from '../../deals/christmas.js';
 import { pickFeatured } from '../../deals/featured.js';
 import { z } from 'zod';
 import { one, query } from '../../db.js';
 import { catalogImage, catalogSet, ensureCatalogSet } from '../../lib/legoCatalog.js';
+import { themeCopy } from '../../seo/themeCopy.js';
 import { normalizeText } from '../../lib/normalize.js';
 import { listingsEnabledFor, usedAdsForSet, usedSummary } from '../../listings/service.js';
 import { audienceOf, latestDeals, offersFor, type Audience } from '../audience.js';
@@ -125,6 +127,8 @@ export async function catalogRoutes(app: FastifyInstance) {
       items: rows.map(({ total, search_text, created_at, ...r }) => ({ ...r, used_count: used.get(r.set_num as string)?.count ?? 0, used_min_price: used.get(r.set_num as string)?.min ?? null })),
       facets: { themes, shops },
       ...(summary ? { summary } : {}),
+      // a theme's own page: what the theme is, in our words (seo/themeCopy.ts)
+      ...(summary && f.themes?.length === 1 && themeCopy(f.themes[0]) ? { about: themeCopy(f.themes[0]) } : {}),
       ...(exact ? { exact } : {}),
     };
   });
@@ -204,6 +208,9 @@ export async function catalogRoutes(app: FastifyInstance) {
     const bf = await blackFriday();
     return { ...bf, items: bf.items.slice(0, limit) };
   });
+
+  // LEGO adventski kalendari i božićni setovi (/bozic)
+  app.get('/api/bozic', async () => christmasSets());
 
   app.get('/api/deals', async (req) => {
     const { limit } = z.object({ limit: z.coerce.number().int().min(1).max(40).default(24) }).parse(req.query);

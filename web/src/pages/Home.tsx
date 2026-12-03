@@ -12,6 +12,7 @@ import { useAuth } from '../lib/auth';
 import { num, SHOPS } from '../lib/format';
 import { usePageTitle } from '../lib/title';
 import { showBlackFriday } from '../lib/blackFriday';
+import { showChristmas } from '../lib/christmas';
 
 export default function Home() {
   usePageTitle(null);
@@ -45,6 +46,19 @@ export default function Home() {
             <span className="flex items-center gap-3">
               <span className="shrink-0 rounded-full bg-brand px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-brand-ink">{t('home.bf.link')}</span>
               <span className="font-semibold">{t('home.bf.text')}</span>
+            </span>
+            <ChevronRight size={20} className="shrink-0" />
+          </Link>
+        </div>
+      )}
+
+      {/* Božić: advent calendars and Christmas sets, until 7 January */}
+      {showChristmas() && (
+        <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+          <Link to="/bozic" className="xmas-strip flex items-center justify-between gap-3 rounded-2xl px-5 py-4 transition hover:opacity-95">
+            <span className="flex items-center gap-3">
+              <span className="shrink-0 rounded-full bg-brand px-2.5 py-1 text-xs font-extrabold text-brand-ink">{t('home.xmas.link')}</span>
+              <span className="font-semibold">{t('home.xmas.text')}</span>
             </span>
             <ChevronRight size={20} className="shrink-0" />
           </Link>

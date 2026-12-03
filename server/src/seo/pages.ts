@@ -6,9 +6,11 @@ import { buildSearch, buildSummary, type ListSummary } from '../api/search.js';
 import { ensureCatalogSet } from '../lib/legoCatalog.js';
 import { getPost, listPosts, type BlogPost } from '../blog/posts.js';
 import { escapeHtml, rsd, shopLabel } from '../mail/format.js';
-import { blackFridayBody, dealsBody, homeBody, landingBody, setBody, themeBody, themesBody } from './body.js';
+import { blackFridayBody, christmasBody, dealsBody, homeBody, landingBody, setBody, themeBody, themesBody } from './body.js';
 import { landingFor, type Landing } from './landings.js';
+import { themeCopy } from './themeCopy.js';
 import { blackFriday } from '../deals/blackFriday.js';
+import { christmasSets } from '../deals/christmas.js';
 import { OG_HEIGHT, OG_WIDTH, plural } from './og.js';
 
 /**
@@ -137,7 +139,16 @@ async function topDeals(n: number) {
   );
 }
 
-export async function loadCollection(kind: 'home' | 'deals' | 'theme' | 'crni-petak', slug?: string): Promise<Collection | null> {
+export async function loadCollection(kind: 'home' | 'deals' | 'theme' | 'crni-petak' | 'bozic', slug?: string): Promise<Collection | null> {
+  if (kind === 'bozic') {
+    const x = await christmasSets();
+    const n = (x.advent.summary?.total ?? 0) + (x.xmas.summary?.total ?? 0);
+    return {
+      title: 'LEGO za Božić',
+      subtitle: n ? `Adventski kalendari i božićni setovi sa najnižom cenom: ${sets(n)} na stanju.` : 'Adventski kalendari i božićni setovi sa najnižom cenom.',
+      items: [...x.advent.items, ...x.xmas.items].slice(0, 3).map((i) => ({ image_url: i.image_url as string | null, best_price: i.best_price as number | null })),
+    };
+  }
   if (kind === 'crni-petak') {
     const bf = await blackFriday();
     return {
@@ -271,6 +282,27 @@ export async function pageMeta(rawPath: string, params: URLSearchParams): Promis
       canonical: p,
       title: `Akcije LEGO prodavnica u Srbiji | ${SITE}`,
       description: `Poklon uz kupovinu, popust samo online i popust za više setova u srpskim LEGO prodavnicama${n ? `: ${count(n, 'aktuelna akcija', 'aktuelne akcije', 'aktuelnih akcija')}` : ''}. Svaku akciju proveravamo pre objave.`.replace(/\u00a0/g, ' '),
+    };
+  }
+
+  if (p === '/bozic') {
+    const x = await christmasSets();
+    const a = x.advent.summary;
+    const parts = [
+      a?.total && a.min_price != null ? `${a.total} ${plural(a.total, 'adventski kalendar', 'adventska kalendara', 'adventskih kalendara')} od ${rsd(a.min_price)}` : '',
+      x.xmas.summary?.total ? `${sets(x.xmas.summary.total)} za Božić i Novu godinu` : '',
+    ].filter(Boolean);
+    return {
+      ...DEFAULT,
+      path: p,
+      canonical: p,
+      title: `LEGO adventski kalendari i božićni setovi: cene u Srbiji | ${SITE}`,
+      description: (parts.length
+        ? `LEGO za Božić: ${parts.join(' i ')}, sa najnižim cenama iz prodavnica u Srbiji. Cene proveravamo svakog jutra.`
+        : 'LEGO adventski kalendari i božićni setovi sa najnižim cenama iz prodavnica u Srbiji. Cene proveravamo svakog jutra.'
+      ).replace(/\u00a0/g, ' '),
+      image: { url: `/og/bozic.jpg?v=${version(a?.total, a?.min_price, x.xmas.summary?.total, x.advent.items[0]?.image_url)}`, alt: 'LEGO adventski kalendari i božićni setovi na Kockolovu' },
+      body: christmasBody(x, await themeFaqFor('adventski kalendar', x.advent.summary)),
     };
   }
 
@@ -444,16 +476,56 @@ async function themePage(slug: string, filtered = false): Promise<PageMeta> {
   if (!c) return { ...DEFAULT, status: 404, path, title: `Tema nije pronađena | ${SITE}`, robots: 'noindex' };
   const name = c.title.replace('LEGO ', '');
   const st = await siteStats();
+  const sq = buildSummary({ themes: [slug], stock: true });
+  const summary = await one<ListSummary>(sq.sql, sq.params);
+  const copy = themeCopy(slug);
+  const faq = [...(copy?.faq ?? []), ...(await themeFaq(name, summary))];
   return {
     ...DEFAULT,
     path,
     canonical: path,
     robots: filtered ? 'noindex, follow' : undefined,
-    title: `LEGO ${name} kocke i setovi: uporedi cene | ${SITE}`,
-    description: `${c.subtitle} Svi LEGO ${name} setovi iz prodavnica ${shortList(st.shop_names)} na jednom mestu.`.replace(/\u00a0/g, ' '),
+    // the words people search a theme with: "lego duplo cena", "lego duplo akcija", "lego minecraft srbija"
+    title: `LEGO ${name} setovi: cene i akcije u Srbiji | ${SITE}`,
+    description: (copy
+      ? `${copy.intro.split('. ')[0]}. ${summaryText(summary)}`
+      : `${c.subtitle} Svi LEGO ${name} setovi iz prodavnica ${shortList(st.shop_names)} na jednom mestu.`
+    ).replace(/\u00a0/g, ' '),
     image: { url: `/og/theme/${encodeURIComponent(slug)}.jpg?v=${version(c.subtitle, c.items[0]?.image_url)}`, alt: `LEGO ${name} na Kockolovu` },
-    body: await themeBody(slug, name, c.subtitle),
+    body: await themeBody(slug, name, copy?.intro ?? c.subtitle, summaryText(summary), faq),
   };
+}
+
+/** "Najjeftiniji je … za … u prodavnici …" for the Christmas page's calendars */
+async function themeFaqFor(what: string, s: ListSummary | null): Promise<string> {
+  if (!s?.total || s.min_price == null || !s.cheapest) return '';
+  const shop = (await one<{ name: string }>('SELECT name FROM shops WHERE id = $1', [s.cheapest.shop]))?.name ?? s.cheapest.shop;
+  const range = s.total > 1 && s.max_price !== s.min_price ? `Trenutno od ${rsd(s.min_price)} do ${rsd(s.max_price)}. ` : '';
+  return `${range}Najjeftiniji ${what} je ${s.cheapest.name} (${s.cheapest.set_num}) za ${rsd(s.cheapest.price)} u prodavnici ${shop}.`.replace(/\u00a0/g, ' ');
+}
+
+/**
+ * The price questions every theme page answers from the day's numbers, the same as the page itself
+ * (web/src/pages/Search.tsx, ThemeFaq): where it is cheapest, and what the sets cost.
+ */
+export async function themeFaq(name: string, s: ListSummary | null): Promise<{ q: string; a: string }[]> {
+  if (!s?.total || s.min_price == null) return [];
+  const out: { q: string; a: string }[] = [];
+  if (s.cheapest) {
+    const shop = (await one<{ name: string }>('SELECT name FROM shops WHERE id = $1', [s.cheapest.shop]))?.name ?? s.cheapest.shop;
+    out.push({
+      q: `Gde je LEGO ${name} najjeftiniji?`,
+      a: `Najjeftiniji LEGO ${name} set danas je ${s.cheapest.name} (${s.cheapest.set_num}) za ${rsd(s.cheapest.price)} u prodavnici ${shop}. Cene u prodavnicama proveravamo svakog jutra.`,
+    });
+  }
+  if (s.total > 1 && s.max_price != null && s.min_price !== s.max_price) {
+    let a = `Od ${rsd(s.min_price)} do ${rsd(s.max_price)}.`;
+    if (s.median_price != null) a += ` Polovina setova košta do ${rsd(s.median_price)}.`;
+    if (s.on_sale === 1) a += ' Jedan je trenutno na akciji.';
+    else if (s.on_sale > 1) a += ` Na akciji ${plural(s.on_sale, 'je', 'su', 'je')} ${sets(s.on_sale)}.`;
+    out.push({ q: `Koliko koštaju LEGO ${name} setovi u Srbiji?`, a });
+  }
+  return out.map((x) => ({ q: x.q, a: x.a.replace(/\u00a0/g, ' ') }));
 }
 
 /** A list in sentences: "Na stanju je 214 setova, od 499 do 1.999 RSD. Najjeftiniji je … za … ." */

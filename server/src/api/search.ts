@@ -171,8 +171,9 @@ export function buildSummary(f: SearchFilters) {
     sql: `${head},
     m AS (SELECT * FROM base ${w.sql})
     SELECT count(*)::int AS total, min(best_price)::int AS min_price, max(best_price)::int AS max_price,
+           (percentile_disc(0.5) WITHIN GROUP (ORDER BY best_price))::int AS median_price,
            count(*) FILTER (WHERE discount_pct >= 5 OR shop_sale)::int AS on_sale,
-           (SELECT json_build_object('set_num', set_num, 'name', name, 'price', best_price)
+           (SELECT json_build_object('set_num', set_num, 'name', name, 'price', best_price, 'shop', best_shop, 'seller', best_seller)
               FROM m ORDER BY best_price, set_num LIMIT 1) AS cheapest
       FROM m`,
     params: p.values,
@@ -183,8 +184,10 @@ export interface ListSummary {
   total: number;
   min_price: number | null;
   max_price: number | null;
+  /** half of the sets cost this much or less */
+  median_price: number | null;
   on_sale: number;
-  cheapest: { set_num: string; name: string; price: number } | null;
+  cheapest: { set_num: string; name: string; price: number; shop: string; seller: string | null } | null;
 }
 
 /**
