@@ -62,6 +62,8 @@ export interface ListingRow {
   expired_at: string | null;
   notified_stage: number;
   seller_name: string;
+  /** the seller's public handle (users.public_id), for "all ads of this seller" */
+  seller_key: string;
   seller_since: string;
   has_phone: boolean;
   images: string[];
@@ -74,7 +76,7 @@ export interface ListingRow {
 
 /** $1 is always the viewer's user id (or null), so `watched` and `mine` can be answered in one query */
 export const LISTING_SELECT = `
-  SELECT l.*, u.name AS seller_name, u.created_at AS seller_since, coalesce(u.phone <> '', false) AS has_phone,
+  SELECT l.*, u.name AS seller_name, u.public_id AS seller_key, u.created_at AS seller_since, coalesce(u.phone <> '', false) AS has_phone,
          coalesce((SELECT json_agg('/media/oglasi/' || i.file ORDER BY i.position, i.id) FROM listing_images i WHERE i.listing_id = l.id), '[]'::json) AS images,
          coalesce((SELECT json_agg(i.id ORDER BY i.position, i.id) FROM listing_images i WHERE i.listing_id = l.id), '[]'::json) AS image_ids,
          coalesce((SELECT json_agg(json_build_object('price', p.price_rsd, 'at', p.changed_at) ORDER BY p.changed_at, p.id) FROM listing_prices p WHERE p.listing_id = l.id), '[]'::json) AS price_history,

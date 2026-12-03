@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { t, type TKey } from '../i18n';
 import { api, type SearchResponse, type Shop, type Theme } from '../lib/api';
+import { closeOnEnter, dismissKeyboard } from '../lib/keyboard';
 import { displayCurrency, fromDisplay, num, toDisplay, type Currency } from '../lib/format';
 import { CheckIcon } from './icons';
 import { Chip, ShopDot, Toggle, cx } from './ui';
@@ -157,6 +158,9 @@ export function Filters({
           <input
             value={themeQuery}
             onChange={(e) => setThemeQuery(e.target.value)}
+            onKeyDown={closeOnEnter}
+            type="search"
+            enterKeyHint="search"
             placeholder={t('filters.themeSearch')}
             className="mb-2 h-9 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-ink"
           />
@@ -186,7 +190,8 @@ export function Filters({
             value={minText}
             onChange={(e) => setMinText(e.target.value)}
             onBlur={applyPrice}
-            onKeyDown={(e) => e.key === 'Enter' && applyPrice()}
+            onKeyDown={(e) => e.key === 'Enter' && (applyPrice(), dismissKeyboard())}
+            enterKeyHint="done"
             placeholder={t('filters.price.min')}
             aria-label={t('filters.price.min')}
             className="tabular h-10 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-ink"
@@ -197,7 +202,8 @@ export function Filters({
             value={maxText}
             onChange={(e) => setMaxText(e.target.value)}
             onBlur={applyPrice}
-            onKeyDown={(e) => e.key === 'Enter' && applyPrice()}
+            onKeyDown={(e) => e.key === 'Enter' && (applyPrice(), dismissKeyboard())}
+            enterKeyHint="done"
             placeholder={t('filters.price.max')}
             aria-label={t('filters.price.max')}
             className="tabular h-10 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-ink"

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { EmptyState, Button, buttonClasses, Chip, Spinner } from '../components/ui';
 import { t, tn } from '../i18n';
+import { closeOnEnter } from '../lib/keyboard';
 import { usePageTitle } from '../lib/title';
 import { AdCard } from './AdCard';
 import { CONDITIONS, useAds, type Listing } from './store';
@@ -22,6 +23,8 @@ interface F {
   man: boolean;
   ship: boolean;
   hasSet: boolean;
+  /** a seller's public handle (seller_key) */
+  seller: string;
 }
 const csv = (v: string | null) => (v ? v.split(',').filter(Boolean) : []);
 
@@ -39,6 +42,7 @@ function readF(p: URLSearchParams): F {
     man: p.get('man') === '1',
     ship: p.get('ship') === '1',
     hasSet: p.get('set') === '1',
+    seller: p.get('prodavac') ?? '',
   };
 }
 function writeF(f: F, sort: string): URLSearchParams {
@@ -55,6 +59,7 @@ function writeF(f: F, sort: string): URLSearchParams {
   if (f.man) p.set('man', '1');
   if (f.ship) p.set('ship', '1');
   if (f.hasSet) p.set('set', '1');
+  if (f.seller) p.set('prodavac', f.seller);
   if (sort !== 'new') p.set('sort', sort);
   return p;
 }
@@ -62,7 +67,7 @@ function writeF(f: F, sort: string): URLSearchParams {
 type Facet = 'cond' | 'theme' | 'city';
 /** All filters, except the group the counts are for (so every option shows how many ads it would give) */
 function matches(l: Listing, f: F, skip?: Facet): boolean {
-  const hay = `${l.title} ${l.description} ${l.set_num ?? ''} ${l.theme_name ?? ''} ${l.city}`.toLowerCase();
+  const hay = `${l.title} ${l.description} ${l.set_num ?? ''} ${l.theme_name ?? ''} ${l.city} ${l.seller}`.toLowerCase();
   return (
     (!f.q || f.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) &&
     (skip === 'cond' || !f.cond.length || f.cond.includes(l.condition)) &&
@@ -75,7 +80,8 @@ function matches(l: Listing, f: F, skip?: Facet): boolean {
     (!f.box || l.has_box) &&
     (!f.man || l.has_manual) &&
     (!f.ship || l.shipping === 'ships') &&
-    (!f.hasSet || !!l.set_num)
+    (!f.hasSet || !!l.set_num) &&
+    (!f.seller || l.seller_key === f.seller)
   );
 }
 
@@ -147,7 +153,9 @@ export default function ListingsPage() {
     .filter((l) => matches(l, f))
     .sort((a, b) => (sort === 'asc' ? a.price_rsd - b.price_rsd : sort === 'desc' ? b.price_rsd - a.price_rsd : +new Date(b.created_at) - +new Date(a.created_at)));
 
+  const sellerName = f.seller ? (all.find((l) => l.seller_key === f.seller)?.seller ?? t('ads.filter.sellerUnknown')) : '';
   const chips: { label: string; clear: () => void }[] = [
+    ...(f.seller ? [{ label: t('ads.filter.seller', { name: sellerName }), clear: () => set({ seller: '' }) }] : []),
     ...f.cond.map((c) => ({ label: t(`cond.${c}` as 'cond.parts'), clear: () => set({ cond: f.cond.filter((x) => x !== c) }) })),
     ...f.theme.map((x) => ({ label: x, clear: () => set({ theme: f.theme.filter((y) => y !== x) }) })),
     ...f.city.map((x) => ({ label: x, clear: () => set({ city: f.city.filter((y) => y !== x) }) })),
@@ -158,7 +166,7 @@ export default function ListingsPage() {
     ...(f.man ? [{ label: t('ads.filter.withManual'), clear: () => set({ man: false }) }] : []),
     ...(f.hasSet ? [{ label: t('ads.filter.hasSet'), clear: () => set({ hasSet: false }) }] : []),
   ];
-  const clearAll = () => setSp(writeF({ q: '', cond: [], theme: [], city: [], min: '', max: '', y1: '', y2: '', box: false, man: false, ship: false, hasSet: false }, sort), { replace: true });
+  const clearAll = () => setSp(writeF({ q: '', cond: [], theme: [], city: [], min: '', max: '', y1: '', y2: '', box: false, man: false, ship: false, hasSet: false, seller: '' }, sort), { replace: true });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -172,7 +180,7 @@ export default function ListingsPage() {
         </Link>
       </div>
 
-      <input className={`${inp} mb-3 !h-12 !text-[15px]`} value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder={t('ads.search.placeholder')} aria-label={t('ads.search.placeholder')} />
+      <input type="search" enterKeyHint="search" className={`${inp} mb-3 !h-12 !text-[15px]`} value={f.q} onChange={(e) => set({ q: e.target.value })} onKeyDown={closeOnEnter} placeholder={t('ads.search.placeholder')} aria-label={t('ads.search.placeholder')} />
       <div className="scrollbar-none -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
         {CONDITIONS.map((c) => (
           <Chip key={c} active={f.cond.includes(c)} onClick={() => set({ cond: f.cond.includes(c) ? f.cond.filter((x) => x !== c) : [...f.cond, c] })} count={cCond.get(c) ?? 0}>

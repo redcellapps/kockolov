@@ -51,7 +51,8 @@ export default function ListingDetail() {
   if (!l) return <div className="mx-auto max-w-3xl px-4 py-12"><EmptyState title={t('ads.detail.notFound')} action={<Link to="/oglasi" className="font-bold underline">{t('ads.detail.back')}</Link>} /></div>;
 
   const cmp = shopMin ? Math.round((1 - l.price_rsd / shopMin) * 100) : null;
-  const more = all.filter((x) => x.id !== l.id && x.status === 'active' && (x.theme_slug === l.theme_slug || x.seller === l.seller)).slice(0, 4);
+  const sellerAds = all.filter((x) => x.seller_key === l.seller_key && x.status === 'active').length;
+  const more = all.filter((x) => x.id !== l.id && x.status === 'active' && (x.theme_slug === l.theme_slug || x.seller_key === l.seller_key)).slice(0, 4);
   const row = (k: string, v: React.ReactNode) => (
     <div className="flex justify-between gap-4 border-b border-line py-2.5 text-sm last:border-0">
       <dt className="text-ink-3">{k}</dt>
@@ -132,6 +133,11 @@ export default function ListingDetail() {
                 <div className="text-xs text-ink-3">{t('ads.detail.memberSince', { date: dateLong(l.seller_since) })}</div>
               </div>
             </div>
+            {sellerAds > 1 && !l.blocked && (
+              <Link to={`/oglasi?prodavac=${encodeURIComponent(l.seller_key)}`} className="mt-3 inline-block text-sm font-bold text-accent hover:underline">
+                {t('ads.detail.sellerAds', { n: sellerAds })} →
+              </Link>
+            )}
             {l.blocked && (
               <div className="mt-4 rounded-2xl bg-surface-2 p-3 text-sm">
                 <p className="font-semibold">{t('block.youBlocked')}</p>
