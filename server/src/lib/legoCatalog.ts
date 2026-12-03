@@ -64,3 +64,25 @@ export async function ensureCatalogSet(setNum: string): Promise<boolean> {
   );
   return true;
 }
+
+/*
+ * Christmas sets by the catalog's own words: advent calendars by name, the rest by Rebrickable's
+ * "Seasonal > Christmas" or a Christmas word in the name (Santa, gingerbread, winter village…). Gear
+ * (stickers, puzzles, plush) and BrickLink designer sets aren't sold as LEGO sets in our shops.
+ */
+const ADVENT = /\badvent calendar\b/i;
+const XMAS = /\b(christmas|santa|gingerbread|snowman|snowmen|nutcracker|reindeer|winter village|winter holiday|holiday (express|main street|train|house|sleigh))\b/i;
+let christmas: { advent: string[]; xmas: string[] } | null = null;
+
+export function catalogChristmas(): { advent: string[]; xmas: string[] } {
+  if (christmas) return christmas;
+  const advent: string[] = [];
+  const xmas: string[] = [];
+  for (const [num, [name, , , theme, subtheme]] of load()) {
+    if (theme === 'Gear' || theme.startsWith('BrickLink') || /halloween|easter/i.test(`${name} ${subtheme ?? ''}`)) continue;
+    if (ADVENT.test(name)) advent.push(num);
+    else if ((theme === 'Seasonal' && subtheme === 'Christmas') || XMAS.test(name)) xmas.push(num);
+  }
+  christmas = { advent, xmas };
+  return christmas;
+}

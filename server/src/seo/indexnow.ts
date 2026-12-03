@@ -20,7 +20,7 @@ async function listUrls(): Promise<string[]> {
     `SELECT DISTINCT s.theme_slug AS slug FROM sets s JOIN public_offers o ON o.set_num = s.set_num
       WHERE s.theme_slug IS NOT NULL AND o.active AND o.in_stock ORDER BY 1`,
   );
-  return ['/', '/ponude', '/crni-petak', '/akcije', '/teme', ...themes.map((t) => `/tema/${encodeURIComponent(t.slug)}`), ...LANDINGS.map((l) => l.path)];
+  return ['/', '/ponude', '/bozic', '/crni-petak', '/akcije', '/teme', ...themes.map((t) => `/tema/${encodeURIComponent(t.slug)}`), ...LANDINGS.map((l) => l.path)];
 }
 
 /** Set pages whose prices, stock, offers or details changed since then (all sets in stock without a date) */

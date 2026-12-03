@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import { api, type Stats } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { showBlackFriday } from '../lib/blackFriday';
+import { showChristmas } from '../lib/christmas';
 import { ago, displayCurrency, rateText } from '../lib/format';
 import { LANDINGS } from '../lib/landings';
 import { CONTACT_EMAIL, CREDITS, APP_STORE_URL, INSTAGRAM_URL, PLAY_URL } from '../lib/site';
@@ -107,6 +108,11 @@ function Header() {
               {t('nav.blackFriday')}
             </NavLink>
           )}
+          {showChristmas() && (
+            <NavLink to="/bozic" className={link}>
+              {t('nav.christmas')}
+            </NavLink>
+          )}
           <NavLink to="/akcije" className={link}>
             {t('nav.promos')}
           </NavLink>
@@ -145,6 +151,11 @@ function Header() {
             {showBlackFriday() && (
               <NavLink to="/crni-petak" className={link}>
                 {t('nav.blackFriday')}
+              </NavLink>
+            )}
+            {showChristmas() && (
+              <NavLink to="/bozic" className={link}>
+                {t('nav.christmas')}
               </NavLink>
             )}
             <NavLink to="/akcije" className={link}>

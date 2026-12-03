@@ -275,6 +275,109 @@ body {
   }
 }
 
+/* Božić (/bozic): a Christmas-green hero in light and dark theme, a faint stud "snow" on the right,
+   and an advent calendar of 24 doors: red ones still closed, open ones dashed, today's in yellow */
+.xmas-hero {
+  background: #0c3527;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.xmas-hero :focus-visible {
+  outline-color: var(--brand);
+}
+.xmas-field {
+  background-image: radial-gradient(circle at 18px 18px, rgba(255, 255, 255, 0.07) 5px, transparent 5.5px);
+  background-size: 36px 36px;
+  -webkit-mask-image: linear-gradient(100deg, transparent 40%, #000 95%);
+  mask-image: linear-gradient(100deg, transparent 40%, #000 95%);
+}
+.xmas-jump {
+  display: inline-flex;
+  height: 2.5rem;
+  align-items: baseline;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.55rem 1rem 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+.xmas-jump:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.xmas-tab {
+  border-radius: 9999px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.75);
+  transition: background-color 0.15s, color 0.15s;
+}
+.xmas-tab:hover {
+  color: #ffffff;
+}
+.xmas-tab-on,
+.xmas-tab-on:hover {
+  background: #ffffff;
+  color: #0c3527;
+}
+.xmas-tab:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.xmas-strip {
+  background: #0c3527;
+  color: #ffffff;
+}
+.xmas-door {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 12px;
+  font-size: clamp(0.8rem, 2.6vw, 1.05rem);
+  font-weight: 800;
+  perspective: 420px;
+}
+.xmas-door-closed {
+  background: #c8102e;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12), inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+}
+.xmas-door-open {
+  color: rgba(255, 255, 255, 0.35);
+  outline: 1.5px dashed rgba(255, 255, 255, 0.22);
+  outline-offset: -1.5px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.xmas-door-today {
+  background: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: 0 0 0 3px rgba(255, 207, 0, 0.25), inset 0 -3px 0 rgba(150, 100, 0, 0.35);
+}
+/* today's door swings open once (its resting state is open, so without motion it simply is) */
+.xmas-flap {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #c8102e;
+  transform-origin: left center;
+  transform: rotateY(-105deg);
+  opacity: 0;
+  animation: xmas-open 0.9s 0.4s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+}
+@keyframes xmas-open {
+  from {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+
 /* Product images are shop photos on white; keep them on white in dark mode too */
 .product-img {
   background: #ffffff;

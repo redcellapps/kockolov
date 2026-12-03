@@ -467,7 +467,19 @@ describe.skipIf(!dbAvailable)('crawl → database → API (end to end, recorded 
       const old = await app.inject({ method: 'GET', url: '/pretraga?theme=harry-potter' });
       expect(old.statusCode === 301 || old.statusCode === 404).toBe(true); // 404 when the web app isn't built (no page handler)
       const theme = await head('/tema/harry-potter');
-      expect(theme.m.title).toBe('LEGO Harry Potter kocke i setovi: uporedi cene | Kockolov');
+      expect(theme.m.title).toBe('LEGO Harry Potter setovi: cene i akcije u Srbiji | Kockolov');
+      // every theme answers where it's cheapest and what its sets cost, from the day's numbers
+      expect(theme.html).toContain('<h2>Pitanja o LEGO Harry Potter setovima</h2><h3>Gde je LEGO Harry Potter najjeftiniji?</h3>');
+      // the most searched themes have an intro of their own, also in their description and in the API
+      const city = await head('/tema/city');
+      expect(city.m.description).toMatch(/^LEGO City je grad u malom: [^.]+\. (Na stanju|Trenutno nijedan)/);
+      expect(city.html).toContain('<h3>Mogu li LEGO City setovi da se spajaju?</h3>');
+      const cityApi = (await app.inject({ method: 'GET', url: '/api/sets?theme=city&summary=1', headers: { cookie } })).json();
+      expect(cityApi.about.intro).toMatch(/^LEGO City je grad u malom/);
+      const hpApi = (await app.inject({ method: 'GET', url: '/api/sets?theme=harry-potter&summary=1', headers: { cookie } })).json();
+      expect(hpApi.summary).toMatchObject({ median_price: expect.any(Number), cheapest: { shop: expect.any(String) } });
+      expect(hpApi.about).toBeUndefined();
+      expect((await app.inject({ method: 'GET', url: '/api/sets?theme=city', headers: { cookie } })).json().about).toBeUndefined();
       expect(theme.m.canonical).toBe('/tema/harry-potter');
       expect(theme.m.robots).toBeUndefined();
       expect((await head('/tema/harry-potter?sort=price_asc')).m).toMatchObject({ canonical: '/tema/harry-potter', robots: 'noindex, follow' });
@@ -513,7 +525,7 @@ describe.skipIf(!dbAvailable)('crawl → database → API (end to end, recorded 
       expect(found.exact).toMatchObject({ set_num: '40772', name: 'Celebration Series: Luminous Ghost', year: 2025, has_offers: false });
       expect(await one("SELECT 1 FROM sets WHERE set_num = '40772'")).toBeNull();
       expect((await app.inject({ method: 'GET', url: '/api/sets?q=10280', headers: { cookie } })).json().exact).toBeUndefined();
-      expect(theme.html).toContain('<h1>LEGO Harry Potter</h1>');
+      expect(theme.html).toContain('<h1>LEGO Harry Potter kocke i setovi</h1>');
       expect(theme.html).toMatch(/<a href="\/set\/\d+[^"]*">LEGO \d+/);
       const home = (await head('/')).html;
       expect(home).toContain('<h2>LEGO teme</h2>');

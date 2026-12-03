@@ -7,13 +7,13 @@ import { summaryText } from '../src/seo/pages.js';
 describe('a list in sentences', () => {
   it('counts, gives the range and the cheapest set, in proper Serbian', () => {
     expect(summaryText(null)).toMatch(/^Trenutno nijedan set/);
-    expect(summaryText({ total: 1, min_price: 1999, max_price: 1999, on_sale: 0, cheapest: { set_num: '1', name: 'A', price: 1999 } })).toBe(
+    expect(summaryText({ total: 1, min_price: 1999, max_price: 1999, median_price: 1999, on_sale: 0, cheapest: { set_num: '1', name: 'A', price: 1999, shop: 'lstore', seller: null } })).toBe(
       'Na stanju je 1 set, po ceni od 1.999 RSD.',
     );
-    expect(summaryText({ total: 3, min_price: 999, max_price: 4999, on_sale: 1, cheapest: { set_num: '30001', name: 'Mali set', price: 999 } })).toBe(
+    expect(summaryText({ total: 3, min_price: 999, max_price: 4999, median_price: 2999, on_sale: 1, cheapest: { set_num: '30001', name: 'Mali set', price: 999, shop: 'lstore', seller: null } })).toBe(
       'Na stanju su 3 seta, od 999 RSD do 4.999 RSD. Najjeftiniji je Mali set (30001) za 999 RSD. Jedan je na akciji.',
     );
-    expect(summaryText({ total: 25, min_price: 499, max_price: 9999, on_sale: 21, cheapest: { set_num: '2', name: 'B', price: 499 } })).toMatch(
+    expect(summaryText({ total: 25, min_price: 499, max_price: 9999, median_price: 2999, on_sale: 21, cheapest: { set_num: '2', name: 'B', price: 499, shop: 'lstore', seller: null } })).toMatch(
       /^Na stanju je 25 setova, .* Na akciji je 21 set\.$/,
     );
   });

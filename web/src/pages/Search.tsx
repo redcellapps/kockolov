@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams, Link } from 'react-router';
 import { Filters, activeFilterCount, readFilters, writeFilters, type FilterState } from '../components/Filters';
 import { FilterIcon, XIcon } from '../components/icons';
@@ -76,7 +76,9 @@ export default function SearchPage() {
           {preset && first?.summary && (
             <p className="mt-2 max-w-3xl text-pretty text-[15px] leading-relaxed text-ink-2">
               {landing && <>{t(landing.intro)} </>}
-              <SummaryText s={first.summary} />
+              {first.about && <>{first.about.intro} </>}
+              {/* on a theme's page the cheapest set and the sales are in its questions below */}
+              <SummaryText s={first.summary} short={!!slug} />
             </p>
           )}
           {/* the count is in the sentences above on theme, gift and age pages */}
@@ -168,6 +170,7 @@ export default function SearchPage() {
               )}
             </>
           )}
+          {slug && themeName && first?.summary && <ThemeFaq name={themeName} s={first.summary} about={first.about} />}
         </div>
       </div>
 
@@ -230,12 +233,12 @@ function ActiveChips({ f, onChange }: { f: FilterState; onChange: (f: FilterStat
 }
 
 /** The list in sentences: how many sets, from what to what price, the cheapest one, how many on sale */
-function SummaryText({ s }: { s: ListSummary }) {
+function SummaryText({ s, short }: { s: ListSummary; short?: boolean }) {
   if (!s.total || s.min_price == null) return <>{t('summary.none')}</>;
   return (
     <>
       {s.total === 1 ? t('summary.single', { min: money(s.min_price) }) : tn('summary.stock', s.total, { min: money(s.min_price), max: money(s.max_price) })}
-      {s.cheapest && s.total > 1 && (
+      {!short && s.cheapest && s.total > 1 && (
         <>
           {' '}
           {t('summary.cheapest')}{' '}
@@ -245,8 +248,60 @@ function SummaryText({ s }: { s: ListSummary }) {
           {t('summary.cheapestFor', { price: money(s.cheapest.price) })}
         </>
       )}
-      {s.on_sale > 0 && <> {s.on_sale === 1 ? t('summary.sale.single') : tn('summary.sale', s.on_sale)}</>}
+      {!short && s.on_sale > 0 && <> {s.on_sale === 1 ? t('summary.sale.single') : tn('summary.sale', s.on_sale)}</>}
     </>
+  );
+}
+
+/**
+ * A theme's questions: the ones whose answer doesn't change (from the server, seo/themeCopy.ts), then where
+ * it is cheapest and what the sets cost, from the day's numbers (the server writes the same for search
+ * engines, themeFaq in seo/pages.ts).
+ */
+function ThemeFaq({ name, s, about }: { name: string; s: ListSummary; about?: SearchResponse['about'] }) {
+  const live: { q: string; a: ReactNode }[] = [];
+  if (s.total && s.cheapest) {
+    live.push({
+      q: t('themeFaq.cheapest.q', { name }),
+      a: (
+        <>
+          {t('themeFaq.cheapest.a1', { name })}{' '}
+          <Link to={`/set/${s.cheapest.set_num}`} className="font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+            {s.cheapest.name} ({s.cheapest.set_num})
+          </Link>{' '}
+          {t('themeFaq.cheapest.a2', { price: money(s.cheapest.price), shop: shopName(s.cheapest.shop ?? '') })}
+        </>
+      ),
+    });
+  }
+  if (s.total > 1 && s.min_price != null && s.max_price != null && s.min_price !== s.max_price) {
+    live.push({
+      q: t('themeFaq.price.q', { name }),
+      a: (
+        <>
+          {t('themeFaq.price.range', { min: money(s.min_price), max: money(s.max_price) })}
+          {s.median_price != null && <> {t('themeFaq.price.median', { median: money(s.median_price) })}</>}
+          {s.on_sale > 0 && <> {s.on_sale === 1 ? t('themeFaq.price.saleOne') : tn('summary.sale', s.on_sale)}</>}
+        </>
+      ),
+    });
+  }
+  const all = [...(about?.faq ?? []), ...live];
+  if (!all.length) return null;
+  return (
+    <section className="mt-12 border-t border-line pt-8" aria-labelledby="theme-faq">
+      <h2 id="theme-faq" className="text-xl font-extrabold tracking-tight sm:text-2xl">
+        {t('themeFaq.title', { name })}
+      </h2>
+      <dl className="mt-4 grid gap-x-10 gap-y-6 md:grid-cols-2">
+        {all.map((x) => (
+          <div key={x.q}>
+            <dt className="font-bold">{x.q}</dt>
+            <dd className="mt-1 text-pretty text-[15px] leading-relaxed text-ink-2">{x.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
