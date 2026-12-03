@@ -247,6 +247,18 @@ Novo u verziji 1.3:
 • Pretraga po broju seta nalazi i setove koje trenutno nema nijedna prodavnica
 ```
 
+## 4i. Verzija 1.3.1 (tastatura, oglasi po prodavcu)
+
+Isti postupak kao 4g, koraci 3–5. Data safety i opis se ne menjaju. Ista verzija ide i na App Store
+(„What's New in This Version”).
+
+```
+Novo u verziji 1.3.1:
+• Tastatura se zatvara posle pretrage
+• Svi oglasi jednog prodavca na jednom mestu
+• Pretraga oglasa i po imenu prodavca
+```
+
 ## 5. Zatvoreni test
 
 1. **Testing → Closed testing → Create track** (ili postojeći „Alpha”) → **Testers**: napravi e-mail listu
