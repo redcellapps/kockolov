@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { t } from '../i18n';
 import { useMedia } from '../lib/media';
 import { SearchIcon, XIcon } from './icons';
+import { dismissKeyboard } from '../lib/keyboard';
 import { landingFor } from '../lib/landings';
 import { cx } from './ui';
 
@@ -25,6 +26,7 @@ export function SearchBox({ size = 'md', autoFocus, className }: { size?: 'md' |
 
   function submit(e: FormEvent) {
     e.preventDefault();
+    dismissKeyboard();
     // a search from the list (or a theme's page) keeps its filters, the theme included
     const theme = /^\/tema\/([^/]+)$/.exec(location.pathname)?.[1];
     const landing = landingFor(location.pathname);

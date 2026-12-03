@@ -141,6 +141,11 @@ describe.skipIf(!dbAvailable)('Oglasi: ads, pictures, following, messages, moder
     expect(items[0]).toMatchObject({ id: adId, seller: 'Alice', has_phone: true, mine: false, watched: false, set_num: '75192' });
     expect(list.body).not.toContain('805 2042');
     expect(list.body).not.toContain('alice@example.com');
+    // the seller is linked by a random public handle, never by the user id
+    const alice = await one<{ id: number; public_id: string }>('SELECT id, public_id FROM users WHERE email = $1', ['alice@example.com']);
+    expect(items[0].seller_key).toBe(alice!.public_id);
+    expect(items[0].seller_key).toMatch(/^[a-f0-9]{12}$/);
+    expect(items[0]).not.toHaveProperty('user_id');
     expect(items[0].images[0]).toMatch(/^\/media\/oglasi\/[a-f0-9]{24}\.jpg$/);
     expect((await app.inject({ method: 'GET', url: `/api/oglasi/${adId}/telefon`, headers: as('bob') })).body).toContain('+381 63 805 2042');
     const mine = json(await app.inject({ method: 'GET', url: `/api/oglasi/${adId}`, headers: as('alice') }));

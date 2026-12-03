@@ -29,6 +29,8 @@ export interface Listing {
   /** ids of the pictures, same order as images (needed to edit the ad) */
   image_ids: number[];
   seller: string;
+  /** public handle of the seller: /oglasi?prodavac=… lists all of their ads */
+  seller_key: string;
   seller_since: string;
   /** the number itself is only given on request (GET /api/oglasi/:id/telefon) */
   has_phone: boolean;
