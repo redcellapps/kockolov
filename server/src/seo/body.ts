@@ -104,14 +104,14 @@ export function christmasBody(x: Christmas, adventPrice: string): string {
     `<li><a href="/set/${encodeURIComponent(String(i.set_num))}">LEGO ${h(String(i.set_num))} ${h(String(i.name))}</a> – ${price(i.best_price as number)}</li>`;
   return wrapBody(
     `${nav}<h1>LEGO adventski kalendari i božićni setovi</h1>` +
-      `<p>Svi LEGO adventski kalendari i božićni setovi koje trenutno prodaju prodavnice u Srbiji, sa najnižom cenom za svaki. Cene proveravamo svakog jutra.</p>` +
+      `<p>Za katolički Božić 25. decembra i za pravoslavni 7. januara: svi LEGO adventski kalendari i božićni setovi koje trenutno prodaju prodavnice u Srbiji, sa najnižom cenom za svaki. Cene proveravamo svakog jutra.</p>` +
       `<h2>Adventski kalendari</h2>` +
       (x.advent.items.length ? `<ul>${x.advent.items.map(li).join('')}</ul>` : '<p>Trenutno nijedan adventski kalendar nije na stanju u prodavnicama koje pratimo.</p>') +
       `<h2>Božićni setovi</h2>` +
       (x.xmas.items.length ? `<ul>${x.xmas.items.map(li).join('')}</ul>` : '<p>Trenutno nijedan božićni set nije na stanju u prodavnicama koje pratimo.</p>') +
       `<h2>Pitanja o LEGO adventskim kalendarima</h2>` +
       (adventPrice ? `<h3>Koliko košta LEGO adventski kalendar u Srbiji?</h3><p>${h(adventPrice)}</p>` : '') +
-      `<h3>Kada se otvara LEGO adventski kalendar?</h3><p>Od 1. do 24. decembra, po jedan prozor dnevno. Ko kupi kalendar kasnije, može da otvori više prozora odjednom: iza svakog je poseban mali model.</p>` +
+      `<h3>Kada se otvara LEGO adventski kalendar?</h3><p>Za katolički Božić od 1. do 24. decembra, po jedan prozor dnevno. Za pravoslavni Božić kalendar može da se otvara od 14. decembra, pa poslednji, 24. prozor pada na Badnji dan, 6. januara. Ko kupi kalendar kasnije, može da otvori više prozora odjednom: iza svakog je poseban mali model.</p>` +
       `<h3>Šta je u LEGO adventskom kalendaru?</h3><p>24 mala modela i minifigure iz teme kalendara, na primer City, Star Wars ili Friends, po jedan iza svakog prozora.</p>`,
   );
 }

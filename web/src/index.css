@@ -307,6 +307,26 @@ body {
   border-color: var(--brand);
   color: var(--brand);
 }
+.xmas-tab {
+  border-radius: 9999px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.75);
+  transition: background-color 0.15s, color 0.15s;
+}
+.xmas-tab:hover {
+  color: #ffffff;
+}
+.xmas-tab-on,
+.xmas-tab-on:hover {
+  background: #ffffff;
+  color: #0c3527;
+}
+.xmas-tab:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
 .xmas-strip {
   background: #0c3527;
   color: #ffffff;

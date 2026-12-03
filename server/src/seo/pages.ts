@@ -290,7 +290,7 @@ export async function pageMeta(rawPath: string, params: URLSearchParams): Promis
     const a = x.advent.summary;
     const parts = [
       a?.total && a.min_price != null ? `${a.total} ${plural(a.total, 'adventski kalendar', 'adventska kalendara', 'adventskih kalendara')} od ${rsd(a.min_price)}` : '',
-      x.xmas.summary?.total ? `${sets(x.xmas.summary.total)} za Božić i Novu godinu` : '',
+      x.xmas.summary?.total ? `${x.xmas.summary.total} ${plural(x.xmas.summary.total, 'božićni set', 'božićna seta', 'božićnih setova')}` : '',
     ].filter(Boolean);
     return {
       ...DEFAULT,
@@ -298,8 +298,8 @@ export async function pageMeta(rawPath: string, params: URLSearchParams): Promis
       canonical: p,
       title: `LEGO adventski kalendari i božićni setovi: cene u Srbiji | ${SITE}`,
       description: (parts.length
-        ? `LEGO za Božić: ${parts.join(' i ')}, sa najnižim cenama iz prodavnica u Srbiji. Cene proveravamo svakog jutra.`
-        : 'LEGO adventski kalendari i božićni setovi sa najnižim cenama iz prodavnica u Srbiji. Cene proveravamo svakog jutra.'
+        ? `LEGO za katolički i pravoslavni Božić: ${parts.join(' i ')}, sa najnižim cenama iz prodavnica u Srbiji. Cene proveravamo svakog jutra.`
+        : 'LEGO adventski kalendari i božićni setovi za katolički i pravoslavni Božić, sa najnižim cenama iz prodavnica u Srbiji. Cene proveravamo svakog jutra.'
       ).replace(/\u00a0/g, ' '),
       image: { url: `/og/bozic.jpg?v=${version(a?.total, a?.min_price, x.xmas.summary?.total, x.advent.items[0]?.image_url)}`, alt: 'LEGO adventski kalendari i božićni setovi na Kockolovu' },
       body: christmasBody(x, await themeFaqFor('adventski kalendar', x.advent.summary)),

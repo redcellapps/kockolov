@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { ClockIcon } from '../components/icons';
 import { SetCard } from '../components/SetCard';
@@ -10,8 +11,9 @@ import { usePageTitle } from '../lib/title';
 
 /*
  * LEGO adventski kalendari i božićni setovi (/bozic): every advent calendar and Christmas set a shop has in
- * stock, with the lowest price (server/src/deals/christmas.ts). The hero is an advent calendar of its own:
- * 24 doors, the ones already past open, today's in yellow (it swings open once, on load).
+ * stock, with the lowest price (server/src/deals/christmas.ts), for both Christmases. The hero is an advent
+ * calendar of its own, Catholic or Orthodox: 24 doors, the ones already past open, today's in yellow (it
+ * swings open when shown).
  */
 
 interface ChristmasList {
@@ -27,36 +29,70 @@ interface ChristmasData {
 
 const DAY = 86_400_000;
 
-/** "Danas se otvara 3. prozor…", the days left to Christmas, or when the calendars start */
-function dateLine(today: string, christmas: string): string {
-  const [, m, d] = today.split('-').map(Number);
-  if (m === 12 && d <= 24) return t('xmas.door', { n: d });
-  const days = Math.round((Date.parse(christmas) - Date.parse(today)) / DAY);
-  if (days === 0) return t('xmas.today');
-  if (days > 0 && days <= 14) return tn('xmas.until', days);
+/*
+ * Two advent calendars, one for each Christmas people here celebrate: the Catholic one on 25 December
+ * (doors 1 December to 24 December) and the Orthodox one on 7 January (doors 14 December to Badnji dan,
+ * 6 January: 24 days as well).
+ */
+type Calendar = 'c' | 'o';
+const FIRST_DOOR: Record<Calendar, [month: number, day: number]> = { c: [11, 1], o: [11, 14] };
+
+/** Today's door in a calendar: 0 before it starts, 1–24 while it runs, 25 once it's done */
+function door(today: string, cal: Calendar): number {
+  const [y, m, d] = today.split('-').map(Number);
+  const season = m === 1 ? y - 1 : y; // January belongs to the season that began in December
+  const [fm, fd] = FIRST_DOOR[cal];
+  const n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(season, fm, fd)) / DAY) + 1;
+  if (m > 1 && m < 11) return 0;
+  return n < 1 ? 0 : Math.min(n, 25);
+}
+
+/** "Danas se otvara 3. prozor…" for one or both calendars, a Christmas greeting, or when they start */
+function dateLine(today: string): string {
+  const c = door(today, 'c');
+  const o = door(today, 'o');
+  const md = today.slice(5);
+  if (md === '12-25') return t('xmas.today.c', { n: o });
+  if (md === '01-07') return t('xmas.today');
+  if (c >= 1 && c <= 24) return o >= 1 ? t('xmas.door.both', { c, o }) : t('xmas.door.c', { n: c });
+  if (o >= 1 && o <= 24) return t('xmas.door.o', { n: o });
   return t('xmas.before');
 }
 
-/** Which advent day it is: 0 before December, 1–24 in advent, 25 after */
-function adventDay(today: string): number {
-  const [, m, d] = today.split('-').map(Number);
-  if (m === 12) return Math.min(d, 25);
-  return m === 1 ? 25 : 0;
-}
+/** The calendar opened first: the Catholic one until the Orthodox one starts, then the Orthodox one */
+const firstCalendar = (today: string): Calendar => (door(today, 'o') === 0 && door(today, 'c') >= 1 ? 'c' : 'o');
 
-function AdventDoors({ day }: { day: number }) {
+function AdventCalendar({ today }: { today: string }) {
+  const [cal, setCal] = useState<Calendar>(() => firstCalendar(today));
+  const day = door(today, cal);
   return (
-    <div className="grid grid-cols-6 gap-1.5 sm:gap-2" aria-hidden>
-      {Array.from({ length: 24 }, (_, i) => {
-        const n = i + 1;
-        const state = n < day ? 'open' : n === day ? 'today' : 'closed';
-        return (
-          <span key={n} className={cx('xmas-door', `xmas-door-${state}`)}>
-            <span className="tabular">{n}</span>
-            {state === 'today' && <span className="xmas-flap" />}
-          </span>
-        );
-      })}
+    <div>
+      <div role="group" aria-label={t('xmas.cal.label')} className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-white/10 p-1">
+        {(['c', 'o'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={cal === k}
+            onClick={() => setCal(k)}
+            className={cx('xmas-tab', cal === k && 'xmas-tab-on')}
+          >
+            {t(`xmas.cal.${k}`)}
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-6 gap-1.5 sm:gap-2" aria-hidden>
+        {Array.from({ length: 24 }, (_, i) => {
+          const n = i + 1;
+          const state = n < day ? 'open' : n === day ? 'today' : 'closed';
+          return (
+            <span key={n} className={cx('xmas-door', `xmas-door-${state}`)}>
+              <span className="tabular">{n}</span>
+              {state === 'today' && <span className="xmas-flap" />}
+            </span>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-pretty text-sm text-white/65">{t(`xmas.cal.${cal}.note`)}</p>
     </div>
   );
 }
@@ -97,7 +133,7 @@ export default function ChristmasPage() {
             {d && (
               <p className="flex items-center gap-2 text-sm font-bold text-brand sm:text-base">
                 <ClockIcon size={17} className="shrink-0" />
-                {dateLine(d.today, d.christmas)}
+                {dateLine(d.today)}
               </p>
             )}
             <h1 id="xmas-title" className="mt-4 text-balance text-[2.3rem] font-extrabold leading-[1] tracking-[-0.03em] sm:text-6xl lg:text-[4.25rem]">
@@ -115,7 +151,7 @@ export default function ChristmasPage() {
               </a>
             </div>
           </div>
-          {d && <AdventDoors day={adventDay(d.today)} />}
+          {d && <AdventCalendar today={d.today} />}
         </div>
       </section>
 

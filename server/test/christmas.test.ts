@@ -55,7 +55,8 @@ describe.skipIf(!dbAvailable)('Božić: advent calendars and Christmas sets with
     try {
       const m = await pageMeta('/bozic', new URLSearchParams());
       expect(m).toMatchObject({ status: 200, canonical: '/bozic', title: 'LEGO adventski kalendari i božićni setovi: cene u Srbiji | Kockolov' });
-      expect(m.description).toMatch(/^LEGO za Božić: \d+ adventsk/);
+      expect(m.description).toMatch(/^LEGO za katolički i pravoslavni Božić: \d+ adventsk.* \d+ božićn/);
+      expect(m.body).toContain('od 14. decembra');
       expect(m.image?.url).toMatch(/^\/og\/bozic\.jpg\?v=/);
       expect(m.body).toContain('<h1>LEGO adventski kalendari i božićni setovi</h1>');
       expect(m.body).toContain('href="/set/60510"');
