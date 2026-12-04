@@ -4,8 +4,8 @@ seoTitle: Novogodišnji i božićni LEGO setovi 2026: devet ideja za poklon | Ko
 description: Drvce, venac, vikendica, Deda Mraz i još par sitnica ispod jelke. Devet LEGO setova iz ovogodišnje praznične ponude i kako da im pronađeš najbolju cenu.
 date: 2026-12-04
 author: Milan Đorđević
-image: bozicni-setovi-dubai.jpg
-imageAlt: Milan pored džinovske LEGO figure iz kockica koja dočekuje posetioce ispred LEGO prodavnice u Dubaiju
+image: bozicni-setovi-jelka.jpg
+imageAlt: Novogodišnja jelka složena od LEGO kockica, viđena odozgo, sa devet šarenih kockica kao ukrasima i naslovom „Devet LEGO setova za praznike“
 keywords: LEGO božićni setovi, LEGO novogodišnji setovi, LEGO poklon za praznike, LEGO božićno drvce, LEGO venac, LEGO Deda Mraz, LEGO kalendar, LEGO cene
 ---
 
