@@ -4,8 +4,8 @@ seoTitle: Novogodišnji i božićni LEGO setovi 2026: devet ideja za poklon | Ko
 description: Drvce, venac, vikendica, Deda Mraz i još par sitnica ispod jelke. Devet LEGO setova iz ovogodišnje praznične ponude i kako da im pronađeš najbolju cenu.
 date: 2026-12-04
 author: Milan Đorđević
-image: bozicni-setovi-naslovna.jpg
-imageAlt: Crvena naslovnica sa žutim tekstom „Devet LEGO setova za praznike“ i nizom kockica
+image: bozicni-setovi-dubai.jpg
+imageAlt: Milan pored džinovske LEGO figure iz kockica koja dočekuje posetioce ispred LEGO prodavnice u Dubaiju
 keywords: LEGO božićni setovi, LEGO novogodišnji setovi, LEGO poklon za praznike, LEGO božićno drvce, LEGO venac, LEGO Deda Mraz, LEGO kalendar, LEGO cene
 ---
 
@@ -15,27 +15,27 @@ Prošao sam praznični deo ponude i izdvojio devet setova koji su mi zapali za o
 
 ## Za svečani deo sobe
 
-**Božićno drvce za celu porodicu (41843).** Najveći set u ovoj listi i onaj oko kojeg se okupi cela porodica. Drvce se gradi zajedno, a ukrase svako stavlja po svom.
+**[Božićno drvce za celu porodicu](/set/41843)** (41843). Najveći set u ovoj listi i onaj oko kojeg se okupi cela porodica. Drvce se gradi zajedno, a ukrase svako stavlja po svom.
 
-**Venac (10340).** Praznični venac od kockica ne vene i ne opada, pa se svake godine vrati na vrata ili zid.
+**[Venac](/set/10340)** (10340). Praznični venac od kockica ne vene i ne opada, pa se svake godine vrati na vrata ili zid.
 
-**Vikendica (11387).** Mali zimski pejzaž za policu, sa svim što uz njega ide.
+**[Vikendica](/set/11387)** (11387). Mali zimski pejzaž za policu, sa svim što uz njega ide.
 
 ## Deda Mraz i društvo
 
-**Uvećana figurica Deda Mraza (40875).** Veći Deda Mraz za ukras koji se brzo gradi.
+**[Uvećana figurica Deda Mraza](/set/40875)** (40875). Veći Deda Mraz za ukras koji se brzo gradi.
 
-**Odbrojavanje do praznika sa Deda Mrazom (40874).** Kalendar za svaki dan do praznika, sa novom kockicom ili iznenađenjem iza svakih vratanaca.
+**[Odbrojavanje do praznika sa Deda Mrazom](/set/40874)** (40874). Kalendar za svaki dan do praznika, sa novom kockicom ili iznenađenjem iza svakih vratanaca.
 
-**Vilenjak Buddy (40865).** Za one koji su gledali film i znaju o kome je reč.
+**[Vilenjak Buddy](/set/40865)** (40865). Za one koji su gledali film i znaju o kome je reč.
 
 ## Male stvari ispod jelke
 
-**Božićna čarapa (40958).** Čarapa od kockica koja se okači kao prava.
+**[Božićna čarapa](/set/40958)** (40958). Čarapa od kockica koja se okači kao prava.
 
-**Deda Mrazova pustolovina na saonicama (40866).** Mali set sa saonicama, dobar kao poklon za dete.
+**[Deda Mrazova pustolovina na saonicama](/set/40866)** (40866). Mali set sa saonicama, dobar kao poklon za dete.
 
-**Odabrani praznični ukrasi (40862).** Mali ukrasi za jelku, nekoliko komada u jednom setu.
+**[Odabrani praznični ukrasi](/set/40862)** (40862). Mali ukrasi za jelku, nekoliko komada u jednom setu.
 
 ## Kako da nađeš najbolju cenu
 
