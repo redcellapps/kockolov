@@ -263,6 +263,23 @@ Yandex, Seznam, Naver) which pages changed, through IndexNow. Google doesn't use
 
 Bing Webmaster → IndexNow shows what arrived.
 
+## 12. Shop probe for HR, SI, ME, MK (before writing adapters)
+
+`server/scripts/probe-shops.mjs` checks every shop on the regional list from this server, the way the
+crawler would see it: robots.txt, then the endpoint an adapter would use (Shopify `products.json`,
+WooCommerce Store API, Magento GraphQL, Sylius API or the LEGO category page). It never requests a URL that
+robots.txt forbids, waits between requests to one site (Crawl-delay wins) and writes nothing.
+
+```bash
+cd /opt/kockolov
+curl -fsSL https://raw.githubusercontent.com/redcellapps/kockolov/provera-prodavnica/server/scripts/probe-shops.mjs \
+  | docker compose exec -T worker node --input-type=module - --zemlja hr
+```
+
+`--zemlja hr,si,me,mk` (default: all four), `--samo lstore-hr,smartshop`, `--pauza 1500`, `--json`.
+A full run takes about 10 minutes. Each shop ends with RADI, BLOKIRA SERVER, ROBOTS ZABRANJUJE, NE ODGOVARA
+or NEMA PODATAKA, and the summary lists the shops per verdict per country.
+
 ## Updating
 
 ```bash
