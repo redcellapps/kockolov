@@ -32,6 +32,8 @@ export const SHOPS = [
   { c: 'hr', id: 'igrackeshop-hr', name: 'IgračkeShop.hr', prio: 'A', adapter: 'igrackeshop (novi)', base: 'https://www.igrackeshop.hr', probes: [{ kind: 'page', path: '/lego-igračke' }] },
   { c: 'hr', id: 'mae', name: 'mae.hr', prio: 'A', adapter: 'novi (nopCommerce)', base: 'https://www.mae.hr', probes: [{ kind: 'page', path: '/c/igracke/lego' }] },
   { c: 'hr', id: 'vacom', name: 'Vacom', prio: 'A', adapter: 'shopify', base: 'https://www.vacom.hr', probes: [{ kind: 'shopify', collection: 'lego-kocke' }, { kind: 'page', path: '/collections/lego-kocke' }] },
+  // Drupal 10; lista se puni JavaScriptom, pa proveravamo i stranicu proizvoda (Kataloški broj = broj seta)
+  { c: 'hr', id: 'svijetmedija', name: 'Svijet Medija', prio: 'A', adapter: 'novi (Drupal)', base: 'https://www.svijet-medija.hr', probes: [{ kind: 'page', path: '/gg/272/lego-kocke' }, { kind: 'page', path: '/art/set-lego-kocke-duplo-animal-train-10412/121116' }] },
   { c: 'hr', id: 'konzum', name: 'Konzum', prio: 'B', adapter: 'novi', base: 'https://www.konzum.hr', probes: [{ kind: 'page', path: '/web/t/kategorije/djecji-svijet/za-igru/lego' }] },
   { c: 'hr', id: 'tulli-hr', name: 'Tulli.hr', prio: 'B', adapter: 'novi (i SI)', base: 'https://www.tulli.hr', probes: [{ kind: 'page', path: '/lego-duplo' }] },
   { c: 'hr', id: 'rajzaigracke', name: 'Raj za igračke', prio: 'B', adapter: 'riesenia (novi)', base: 'https://www.rajzaigracke.hr', probes: [{ kind: 'page', path: '/lego-r-star-wars-c1747' }] },
@@ -204,6 +206,7 @@ export const MARKERS = [
   ['PrestaShop', /prestashop/i],
   ['OpenCart', /route=product\/|catalog\/view\/theme/i],
   ['Sylius', /sylius/i],
+  ['Drupal', /content="Drupal \d|drupal-settings-json|\/sites\/default\/files\//i],
   ['SAP', /\/_ui\/|sys_master|cx-storefront/i],
   ['Next.js', /__NEXT_DATA__|self\.__next_f|\/_next\//],
   ['JSON-LD', /application\/ld\+json/i],

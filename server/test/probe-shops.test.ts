@@ -71,6 +71,7 @@ describe('page signals', () => {
   it('names the platforms it sees', () => {
     const html = '<script src="https://cdn.shopify.com/s/x.js"></script><script type="application/ld+json">{"@type":"ItemList"}</script>';
     expect(detectMarkers(html)).toEqual(expect.arrayContaining(['Shopify', 'JSON-LD', 'ItemList']));
+    expect(detectMarkers('<meta name="Generator" content="Drupal 10 (https://www.drupal.org)">')).toEqual(['Drupal']);
   });
 });
 
