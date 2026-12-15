@@ -14,6 +14,7 @@ import { ThemeTile } from './Home';
 import { usePageTitle } from '../lib/title';
 import { BrickGame } from '../components/BrickGame';
 import { PushPrompt } from '../components/PhoneSettings';
+import { WishlistShare } from '../components/WishlistShare';
 
 function PageHead({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
@@ -120,6 +121,7 @@ export function WatchlistPage() {
         <WatchedAds />
       ) : (
       <>
+      {!!q.data?.items.length && <WishlistShare />}
       {!!q.data?.items.length && <PushPrompt />}
       {q.isLoading ? (
         <Loading />

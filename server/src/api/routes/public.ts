@@ -78,6 +78,7 @@ export async function publicRoutes(app: FastifyInstance) {
       'Disallow: /nalog',
       'Disallow: /tv',
       'Disallow: /pracenje',
+      'Disallow: /zelje/',
       'Disallow: /poziv/',
       'Disallow: /potvrda/',
       'Disallow: /odjava/',

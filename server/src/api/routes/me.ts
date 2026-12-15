@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { one, query } from '../../db.js';
@@ -109,5 +110,57 @@ export async function meRoutes(app: FastifyInstance) {
   app.delete<{ Params: { setNum: string } }>('/api/me/watchlist/:setNum', { preHandler: requireUser }, async (req) => {
     await query('DELETE FROM watchlist WHERE user_id = $1 AND set_num = $2', [req.user!.id, req.params.setNum]);
     return { ok: true, watched: false };
+  });
+
+  // ---- Lista želja: the watchlist shared by a link -------------------------------------------------
+  const wishlistState = async (userId: number) => {
+    const u = await one<{ wishlist_token: string | null; wishlist_show_name: boolean }>(
+      'SELECT wishlist_token, wishlist_show_name FROM users WHERE id = $1',
+      [userId],
+    );
+    return { shared: !!u?.wishlist_token, token: u?.wishlist_token ?? null, showName: u?.wishlist_show_name ?? true };
+  };
+
+  app.get('/api/me/wishlist', { preHandler: requireUser }, async (req) => wishlistState(req.user!.id));
+
+  /** shared: switch on (new code if there is none) or off; renew: a new code, the old link stops working; showName: first name on the page */
+  app.put('/api/me/wishlist', { preHandler: requireUser }, async (req) => {
+    const body = z.object({ shared: z.boolean().optional(), renew: z.boolean().optional(), showName: z.boolean().optional() }).parse(req.body);
+    const id = req.user!.id;
+    if (body.showName !== undefined) await query('UPDATE users SET wishlist_show_name = $2 WHERE id = $1', [id, body.showName]);
+    if (body.shared === false) {
+      await query('UPDATE users SET wishlist_token = NULL WHERE id = $1', [id]);
+    } else if (body.shared === true || body.renew) {
+      const cur = await wishlistState(id);
+      // a new code when switching on, or when asked to renew a link that is on
+      if ((body.shared === true && !cur.shared) || (body.renew && cur.shared)) {
+        await query('UPDATE users SET wishlist_token = $2 WHERE id = $1', [id, randomBytes(12).toString('base64url')]);
+      }
+    }
+    return wishlistState(id);
+  });
+
+  /** Public, no sign-in: what the person with the link sees. Only first name, sets and today's prices. */
+  app.get<{ Params: { token: string } }>('/api/wishlist/:token', async (req, reply) => {
+    reply.header('Cache-Control', 'no-store').header('X-Robots-Tag', 'noindex');
+    if (!/^[\w-]{10,40}$/.test(req.params.token)) return reply.code(404).send({ error: 'Lista nije pronađena' });
+    const owner = await one<{ id: number; name: string; wishlist_show_name: boolean }>(
+      'SELECT id, name, wishlist_show_name FROM users WHERE wishlist_token = $1 AND suspended_at IS NULL',
+      [req.params.token],
+    );
+    if (!owner) return reply.code(404).send({ error: 'Lista nije pronađena' });
+    const watched = await query<{ set_num: string; created_at: string }>(
+      'SELECT set_num, created_at FROM watchlist WHERE user_id = $1 ORDER BY created_at DESC',
+      [owner.id],
+    );
+    const first = owner.wishlist_show_name ? (owner.name ?? '').trim().split(/\s+/)[0] : '';
+    if (!watched.length) return { owner: first || null, items: [] };
+    const order = new Map(watched.map((w, i) => [w.set_num, i]));
+    const q = buildSearch({ setNums: watched.map((w) => w.set_num), stock: false, sort: 'price_asc', size: 96, audience: 'public' });
+    const rows = await query(q.sql, q.params);
+    const items = rows
+      .map(({ total, search_text, created_at, ...r }) => r)
+      .sort((a, b) => (order.get(a.set_num as string) ?? 0) - (order.get(b.set_num as string) ?? 0));
+    return { owner: first || null, items };
   });
 }

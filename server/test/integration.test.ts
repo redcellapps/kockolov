@@ -177,6 +177,48 @@ describe.skipIf(!dbAvailable)('crawl → database → API (end to end, recorded 
     expect(w.json().items.map((i: { set_num: string }) => i.set_num)).toEqual(['76476']);
   });
 
+  it('shares the watchlist by a link (Lista želja): private until switched on, code can be renewed or switched off', async () => {
+    const off = await app.inject({ method: 'GET', url: '/api/me/wishlist', headers: { cookie } });
+    expect(off.json()).toMatchObject({ shared: false, token: null });
+
+    const on = await app.inject({ method: 'PUT', url: '/api/me/wishlist', headers: { cookie }, payload: { shared: true } });
+    const { token } = on.json();
+    expect(on.json().shared).toBe(true);
+    expect(token).toMatch(/^[\w-]{16}$/);
+    // switching on again keeps the same link
+    expect((await app.inject({ method: 'PUT', url: '/api/me/wishlist', headers: { cookie }, payload: { shared: true } })).json().token).toBe(token);
+
+    // anyone can read it, without a session (the site is open to visitors): sets and prices, no e-mail or account details
+    config.PUBLIC_MODE = true;
+    const pub = await app.inject({ method: 'GET', url: `/api/wishlist/${token}` });
+    expect(pub.statusCode).toBe(200);
+    expect(pub.headers['x-robots-tag']).toContain('noindex');
+    expect(pub.json().items.map((i: { set_num: string }) => i.set_num)).toContain('76476');
+    expect(pub.body).not.toMatch(/@/);
+    expect(pub.json().items[0]).not.toHaveProperty('watched_since');
+
+    // the first name only, and only while it is allowed
+    expect(typeof pub.json().owner === 'string' && !pub.json().owner.includes(' ')).toBe(true);
+    await app.inject({ method: 'PUT', url: '/api/me/wishlist', headers: { cookie }, payload: { showName: false } });
+    expect((await app.inject({ method: 'GET', url: `/api/wishlist/${token}` })).json().owner).toBeNull();
+
+    // a new code makes the old link useless
+    const renewed = (await app.inject({ method: 'PUT', url: '/api/me/wishlist', headers: { cookie }, payload: { renew: true } })).json();
+    expect(renewed.token).not.toBe(token);
+    expect((await app.inject({ method: 'GET', url: `/api/wishlist/${token}` })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url: `/api/wishlist/${renewed.token}` })).statusCode).toBe(200);
+
+    // renewing a list that is not shared does not switch it on; switching off ends the link
+    await app.inject({ method: 'PUT', url: '/api/me/wishlist', headers: { cookie }, payload: { shared: false } });
+    expect((await app.inject({ method: 'GET', url: `/api/wishlist/${renewed.token}` })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'PUT', url: '/api/me/wishlist', headers: { cookie }, payload: { renew: true } })).json().shared).toBe(false);
+
+    // guessing: nothing, and a signed-out visitor cannot manage the list
+    expect((await app.inject({ method: 'GET', url: '/api/wishlist/abcdefghijklmnop' })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url: '/api/me/wishlist' })).statusCode).toBe(401);
+    config.PUBLIC_MODE = false;
+  });
+
   it('invites a user by link: one-time use, logs in, then the morning e-mail starts', async () => {
     // no SMTP in tests, so the admin gets the link back to pass on by hand
     const add = await app.inject({

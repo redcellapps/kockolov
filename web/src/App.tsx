@@ -13,6 +13,7 @@ import Home from './pages/Home';
 import InvitePage from './pages/Invite';
 import LoginPage from './pages/Login';
 import { DealsPage, NotFoundPage, ThemesPage, WatchlistPage } from './pages/Other';
+import WishlistPage from './pages/Wishlist';
 import PrivacyPage from './pages/Privacy';
 import DeleteAccountPage from './pages/DeleteAccount';
 import SearchPage from './pages/Search';
@@ -103,6 +104,7 @@ export default function App() {
         <Route path="/admin/akcije" element={<Gate needAdmin><AdminPromosPage /></Gate>} />
         <Route path="/teme" element={<Gate><ThemesPage /></Gate>} />
         <Route path="/set/:setNum" element={<Gate><SetDetail /></Gate>} />
+        <Route path="/zelje/:kod" element={<Gate><WishlistPage /></Gate>} />
         <Route path="/pracenje" element={<Gate needUser><WatchlistPage /></Gate>} />
         <Route path="/nalog" element={<Gate needUser><AccountPage /></Gate>} />
         <Route path="/tv" element={<Gate needUser><TvPage /></Gate>} />

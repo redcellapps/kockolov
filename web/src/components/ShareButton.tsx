@@ -28,7 +28,7 @@ async function copy(text: string): Promise<boolean> {
  * "Podeli": the phone's share sheet (Viber, WhatsApp, …); on a computer the link is copied. The link always
  * points to kockolov.rs (also from the app) and carries utm_source=share, so the statistics show visits from shares.
  */
-export function ShareButton({ path, title, text, className, dialogTitle }: { path: string; title: string; text: string; className?: string; dialogTitle?: string }) {
+export function ShareButton({ path, title, text, className, dialogTitle, label }: { path: string; title: string; text: string; className?: string; dialogTitle?: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
     const url = `${SITE_URL}${path}?utm_source=share`;
@@ -56,7 +56,7 @@ export function ShareButton({ path, title, text, className, dialogTitle }: { pat
   return (
     <button type="button" onClick={() => void share()} className={buttonClasses('outline', 'lg', className)} aria-live="polite">
       {copied ? <CheckIcon size={18} /> : <ShareIcon size={18} />}
-      {copied ? t('share.copied') : t('set.share')}
+      {copied ? t('share.copied') : (label ?? t('set.share'))}
     </button>
   );
 }
