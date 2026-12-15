@@ -259,6 +259,18 @@ Novo u verziji 1.3.1:
 • Pretraga oglasa i po imenu prodavca
 ```
 
+## 4j. Verzija 1.4.0 (lista želja, Božić)
+
+Isti postupak kao 4g, koraci 3–5. Data safety i opis se ne menjaju (lista želja je običan link ka sajtu, aplikacija
+ne šalje ništa novo). Ista verzija ide i na App Store („What's New in This Version”). Baner za preuzimanje aplikacije
+na početnoj strani se u aplikaciji ne prikazuje.
+
+```
+Novo u verziji 1.4.0:
+• Lista želja: podeli praćene setove linkom, da znaju šta da ti kupe
+• Božić: adventski kalendari i božićni setovi
+```
+
 ## 5. Zatvoreni test
 
 1. **Testing → Closed testing → Create track** (ili postojeći „Alpha”) → **Testers**: napravi e-mail listu
