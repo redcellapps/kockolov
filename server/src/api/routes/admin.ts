@@ -7,6 +7,7 @@ import { refreshSets } from '../../crawler/refresh.js';
 import { computeDeals } from '../../deals/engine.js';
 import { sendLink } from '../invites.js';
 import { config } from '../../config.js';
+import { diskUsage } from '../../lib/disk.js';
 import { todayLocal } from '../../lib/time.js';
 import { xlsx } from '../../lib/xlsx.js';
 import {
@@ -132,7 +133,8 @@ export async function adminRoutes(app: FastifyInstance) {
          FROM shops sh LEFT JOIN offers o ON o.shop_id = sh.id GROUP BY sh.id ORDER BY sh.id`,
     );
     const users = await one('SELECT count(*)::int AS count FROM users');
-    return { runs, shops, users: users?.count ?? 0, crawlRunning: isCrawlRunning() };
+    const disk = await diskUsage('/').catch(() => null);
+    return { runs, shops, users: users?.count ?? 0, crawlRunning: isCrawlRunning(), disk };
   });
 
   /** Offers without a set that still need a decision: link them or hide them. ?q= filters by title words. */

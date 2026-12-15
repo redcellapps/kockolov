@@ -1,5 +1,6 @@
 import { config } from '../config.js';
 import type { ShopRunSummary } from '../crawler/pipeline.js';
+import { DISK_ALERT_PCT, diskUsage } from '../lib/disk.js';
 import { escapeHtml } from '../mail/format.js';
 import { mailConfigured, sendMail } from '../mail/mailer.js';
 
@@ -36,5 +37,36 @@ export async function alertConversationReport(p: { reporter: string; listingTitl
     });
   } catch (err) {
     log(`alert: slanje prijave razgovora nije uspelo: ${(err as Error).message}`);
+  }
+}
+
+/** E-mail the admin when the server's disk is nearly full (a full disk stops Postgres and takes the site down). */
+export async function alertOnDiskUsage(log: (m: string) => void = console.log): Promise<void> {
+  let d;
+  try {
+    d = await diskUsage('/');
+  } catch (err) {
+    log(`disk: provera nije uspela: ${(err as Error).message}`);
+    return;
+  }
+  const gb = (b: number) => (b / 1024 ** 3).toFixed(1).replace('.', ',');
+  log(`disk: ${d.usedPct}% zauzeto, slobodno ${gb(d.freeBytes)} GB od ${gb(d.totalBytes)} GB`);
+  if (d.usedPct < DISK_ALERT_PCT) return;
+  if (!config.ADMIN_ALERT_EMAIL || !mailConfigured()) return;
+  const text =
+    `Disk na serveru je ${d.usedPct}% pun (slobodno ${gb(d.freeBytes)} GB od ${gb(d.totalBytes)} GB).\n\n` +
+    'Kad se potpuno napuni, baza prestaje da radi i sajt pada. Očisti na serveru:\n' +
+    '  docker image prune -a -f && docker builder prune -a -f\n' +
+    '  journalctl --vacuum-size=100M\n\n' +
+    `Pregled: ${config.APP_URL}/admin`;
+  try {
+    await sendMail({
+      to: config.ADMIN_ALERT_EMAIL,
+      subject: `Kockolov: disk je ${d.usedPct}% pun`,
+      text,
+      html: `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>`,
+    });
+  } catch (err) {
+    log(`alert: slanje upozorenja o disku nije uspelo: ${(err as Error).message}`);
   }
 }

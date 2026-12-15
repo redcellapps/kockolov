@@ -39,6 +39,7 @@ interface Overview {
   }[];
   users: number;
   crawlRunning: boolean;
+  disk: { totalBytes: number; freeBytes: number; usedPct: number } | null;
 }
 const countryNames = new Intl.DisplayNames(['sr-Latn'], { type: 'region' });
 
@@ -134,6 +135,17 @@ export default function AdminPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+      {ov.data?.disk && ov.data.disk.usedPct >= 80 && (
+        <div
+          role="alert"
+          className={cx(
+            'rounded-2xl border px-4 py-3 text-sm font-semibold',
+            ov.data.disk.usedPct >= 90 ? 'border-deal bg-deal-soft text-deal' : 'border-line bg-surface-2 text-ink',
+          )}
+        >
+          {t('admin.disk.warn', { pct: ov.data.disk.usedPct, free: (ov.data.disk.freeBytes / 1024 ** 3).toFixed(1).replace('.', ',') })}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <h1 className="text-3xl font-extrabold tracking-tight">{t('admin.title')}</h1>

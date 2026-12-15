@@ -618,6 +618,7 @@ export const sr = {
   'admin.ads.restore': 'Vrati (pauziran)',
   'admin.ads.statusRemoved': 'već uklonjen',
   'admin.crawl': 'Preuzmi cene sada',
+  'admin.disk.warn': 'Disk na serveru je {pct}% pun (slobodno {free} GB). Kad se napuni, sajt prestaje da radi: očisti stare Docker slike (docker image prune -a -f).',
   'admin.crawl.running': 'Preuzimanje je u toku…',
   'admin.crawl.started': 'Preuzimanje je pokrenuto. Osveži stranicu za par minuta.',
   'admin.shops': 'Prodavnice',

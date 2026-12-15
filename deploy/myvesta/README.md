@@ -266,8 +266,13 @@ Bing Webmaster → IndexNow shows what arrived.
 ## Updating
 
 ```bash
-cd /opt/kockolov && git pull && docker compose pull && docker compose up -d
+cd /opt/kockolov && git pull && docker compose pull && docker compose up -d && docker image prune -f
 ```
+
+`docker image prune -f` removes the old app images that every `pull` leaves behind (they once filled the 19 GB disk and
+Postgres stopped). The worker checks the disk every morning at 08:00 and e-mails `ADMIN_ALERT_EMAIL` from 85 %; the
+admin page shows a bar from 80 %. If it happens anyway: `docker image prune -a -f && docker builder prune -a -f &&
+journalctl --vacuum-size=100M`, never `docker volume prune` (the database lives in a volume).
 
 (on Debian 12 with current Docker and without the override: `git pull && docker compose up -d --build`)
 

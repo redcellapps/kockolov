@@ -4,7 +4,7 @@ import { migrate, query } from './db.js';
 import { runCrawl } from './crawler/pipeline.js';
 import { runPromoCrawl } from './crawler/promos/run.js';
 import { seedReferenceData } from './crawler/seed.js';
-import { alertOnCrawlProblems } from './jobs/alerts.js';
+import { alertOnCrawlProblems, alertOnDiskUsage } from './jobs/alerts.js';
 import { refreshEurRate } from './fx.js';
 import { sendDigests } from './mail/digest.js';
 import { sendWatchAlerts } from './push/alerts.js';
@@ -78,6 +78,14 @@ async function digestJob() {
   }
 }
 
+async function diskJob() {
+  try {
+    await alertOnDiskUsage(log);
+  } catch (err) {
+    log(`posao: provera diska nije uspela: ${(err as Error).stack ?? err}`);
+  }
+}
+
 async function instagram() {
   try {
     await instagramJob(log);
@@ -93,6 +101,9 @@ async function main() {
   cron.schedule(config.CRAWL_CRON, crawlJob, { timezone: config.TZ_NAME, name: 'crawl' });
   cron.schedule(config.DIGEST_CRON, digestJob, { timezone: config.TZ_NAME, name: 'digest' });
   cron.schedule(config.LISTINGS_CRON, listingsJob, { timezone: config.TZ_NAME, name: 'listings' });
+  // every morning 08:00, and on every start, so a full disk is noticed within a day
+  cron.schedule('0 8 * * *', diskJob, { timezone: config.TZ_NAME, name: 'disk' });
+  void diskJob();
   if (config.INSTAGRAM_CRON) cron.schedule(config.INSTAGRAM_CRON, instagram, { timezone: config.TZ_NAME, name: 'instagram' });
   log(
     `worker: preuzimanje "${config.CRAWL_CRON}", pregled "${config.DIGEST_CRON}", instagram "${config.INSTAGRAM_CRON || 'isključen'}", oglasi "${config.LISTINGS_CRON}" (${config.TZ_NAME})`,
