@@ -9,10 +9,13 @@ Aplikacija je samo za iPhone (bez iPad-a), verzija iz `mobile/package.json` (ist
 1. **developer.apple.com → Account → Membership details**: zapiši **Team ID** (10 znakova).
 2. **Certificates, Identifiers & Profiles → Identifiers → +** → App IDs → App → Bundle ID *Explicit*
    `rs.kockolov.app`, Description „Kockolov”, Capabilities: **Push Notifications**. Register.
-3. **Keys → +** → ime „Kockolov APNs”, štikliraj **Apple Push Notifications service (APNs)** → Continue → Register →
-   **Download** (`AuthKey_XXXXXXXXXX.p8`, može samo jednom). Zapiši Key ID.
+3. **Keys → +** → ime „Kockolov APNs”, štikliraj **Apple Push Notifications service (APNs)** → *Configure* →
+   Environment **Sandbox & Production** → Continue → Register → **Download** (`AuthKey_XXXXXXXXXX.p8`, može samo
+   jednom, sačuvaj ga). Zapiši Key ID. (Apple dozvoljava najviše dva APNs ključa po nalogu.)
    Firebase → Project settings → **Cloud Messaging** → Apple app configuration → *APNs Authentication Key* →
-   upload tog `.p8`, Key ID i Team ID.
+   upload tog `.p8`, Key ID i Team ID **u oba reda: Development i Production** (isti fajl). Bez Production reda
+   App Store i TestFlight verzija ne dobijaju ništa, a server u logu piše
+   `Firebase: slanje nije uspelo (401, THIRD_PARTY_AUTH_ERROR)`.
 4. Firebase → Project settings → General → ako nema iOS aplikacije `rs.kockolov.app`: **Add app → iOS**, bundle
    `rs.kockolov.app`, nadimak „Kockolov iOS”. Skini **GoogleService-Info.plist**.
 5. **App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → +** → ime
@@ -117,6 +120,10 @@ App Store → verzija **1.2.0**:
 - Build → izaberi build iz TestFlight-a → **Add for Review → Submit**. Prvi pregled obično 1–3 dana.
 
 ## Napomene
+
+- **Obaveštenja ne stižu na iPhone:** Nalog → Kockolov na telefonu → *Pošalji probno obaveštenje*, pa na serveru
+  `docker compose logs --since 10m app | grep -i firebase`. `THIRD_PARTY_AUTH_ERROR` = APNs ključ u Firebase-u
+  fali ili je okačen samo kao Development (vidi korak 3).
 
 - Prijava preko Google-a je u aplikacijama sakrivena (Google ne dozvoljava prijavu u web prikazu aplikacije, a Apple bi
   uz nju tražio i „Sign in with Apple”, pravilo 4.8). Na sajtu ostaje.
